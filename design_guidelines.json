@@ -1,0 +1,133 @@
+{
+  "project_name": "FixitZ Mobile Repair Web App",
+  "theme": "Light mode base with high-contrast vibrant gradients",
+  "typography": {
+    "font_family": "Plus Jakarta Sans, sans-serif",
+    "headings": {
+      "h1": "text-4xl tracking-tighter font-black text-[#1a1a1a]",
+      "h2": "text-2xl tracking-tight font-bold text-[#1a1a1a]",
+      "h3": "text-xl font-semibold text-[#1a1a1a]",
+      "h4": "text-lg font-semibold text-[#1a1a1a]"
+    },
+    "body": {
+      "default": "text-base text-[#1a1a1a] leading-relaxed",
+      "muted": "text-sm text-[#6b7280]"
+    },
+    "labels": "uppercase text-xs tracking-[0.2em] font-semibold text-[#6b7280]"
+  },
+  "colors": {
+    "background": "#F5F6FA",
+    "surface": "#FFFFFF",
+    "text_primary": "#1a1a1a",
+    "text_muted": "#6b7280",
+    "gradients": {
+      "primary_hero": "bg-gradient-to-r from-[#FF4B1F] to-[#FF6B35]",
+      "accent_action": "bg-gradient-to-r from-[#4A7BFF] to-[#7C5CFF]"
+    },
+    "accents": {
+      "success_fab": "#10B981",
+      "orange_neon": "#FF4B1F"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": {
+      "card": "shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
+      "fab": "shadow-lg shadow-green-500/30",
+      "bottom_nav": "shadow-[0_-4px_24px_rgb(0,0,0,0.06)]"
+    },
+    "border_radius": {
+      "cards": "rounded-2xl md:rounded-[24px]",
+      "buttons": "rounded-full",
+      "pills": "rounded-full"
+    },
+    "glassmorphism": "backdrop-blur-xl bg-white/90 border border-white/20"
+  },
+  "components": {
+    "bottom_navigation": {
+      "layout": "fixed bottom-4 left-4 right-4 z-50 flex justify-between items-center px-6 py-3",
+      "style": "backdrop-blur-xl bg-white/90 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.12)] border border-white/40",
+      "active_state": "bg-[#FF4B1F] text-white rounded-full px-4 py-2 flex items-center gap-2",
+      "inactive_state": "text-[#6b7280]"
+    },
+    "chat_fab": {
+      "layout": "fixed bottom-24 right-4 z-40",
+      "style": "bg-[#10B981] w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-[#10B981]/40 text-white hover:scale-105 transition-transform"
+    },
+    "cards": {
+      "brand_card": "bg-white rounded-2xl p-4 flex flex-col items-center gap-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)] active:scale-95 transition-transform",
+      "action_tile_orange": "bg-gradient-to-r from-[#FF4B1F] to-[#FF6B35] rounded-2xl p-5 text-white relative overflow-hidden",
+      "action_tile_blue": "bg-gradient-to-r from-[#4A7BFF] to-[#7C5CFF] rounded-2xl p-5 text-white relative overflow-hidden"
+    },
+    "search_bar": {
+      "style": "bg-white rounded-full flex items-center p-2 shadow-sm border border-gray-100",
+      "input": "flex-1 bg-transparent border-none outline-none px-4 text-[#1a1a1a]",
+      "button": "bg-[#FF4B1F] rounded-full w-10 h-10 flex items-center justify-center text-white"
+    },
+    "headers": {
+      "hero_gradient": "bg-gradient-to-r from-[#FF4B1F] to-[#FF6B35] text-white pt-8 pb-16 px-4 rounded-b-[32px] relative",
+      "wallet_chip": "bg-black/20 backdrop-blur-md rounded-full px-3 py-1 flex items-center gap-2 text-sm text-white"
+    }
+  },
+  "grids_and_layouts": {
+    "mobile_first": true,
+    "container": "w-full max-w-md mx-auto min-h-screen bg-[#F5F6FA] relative pb-28",
+    "grids": {
+      "brands": "grid grid-cols-3 gap-4 px-4",
+      "issues": "grid grid-cols-2 gap-4 px-4",
+      "shop": "grid grid-cols-2 gap-4 px-4"
+    },
+    "spacing": "Use p-4 or p-6 for general container paddings. gap-4 for grids. mt-[-40px] for elements overlapping the hero header."
+  },
+  "motion": {
+    "splash_screen": "framer-motion to create a high-speed entry effect for the FixitZ logo (e.g., scale up from 0.5 to 1 with a spring effect, followed by a light sweep/glow).",
+    "success_screen": "Use framer-motion for a checkmark drawing animation, surrounded by a neon glow.",
+    "interactions": "Add whileTap={{ scale: 0.95 }} to all interactive cards and tiles.",
+    "page_transitions": "Slide up and fade in for new pages (initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }})."
+  },
+  "accessibility": {
+    "contrast": "Ensure white text on orange/blue gradients meets minimum contrast ratios.",
+    "data_test_id": "All interactive elements MUST include data-testid (e.g., data-testid='bottom-nav-home', data-testid='repair-tile').",
+    "focus": "focus:ring-2 focus:ring-[#FF4B1F] focus:outline-none on all inputs and buttons."
+  },
+  "media": {
+    "repair_images": [
+      {
+        "url": "https://images.pexels.com/photos/11921157/pexels-photo-11921157.jpeg",
+        "description": "Broken smartphone screens (use as hero/category background)",
+        "category": "repair_category"
+      },
+      {
+        "url": "https://images.pexels.com/photos/31862950/pexels-photo-31862950.jpeg",
+        "description": "Disassembled smartphone on blue mat (use for technician panel/about)",
+        "category": "technician_panel"
+      }
+    ],
+    "shop_images": [
+      {
+        "url": "https://images.pexels.com/photos/1670768/pexels-photo-1670768.jpeg",
+        "description": "Colorful smartphone cases",
+        "category": "shop_accessories"
+      }
+    ],
+    "icons_strategy": "Use lucide-react. Standardize stroke-width to 1.5 or 2 depending on visual weight needed. For the bottom nav active state, use filled icons."
+  },
+  "universal_guidelines_for_main_agent": [
+    "You tend to converge toward generic outputs. Do not make generic centered layouts.",
+    "Follow the exact UI/UX patterns described: Orange/pink gradient hero, floating chat FAB, pill-shaped bottom nav.",
+    "Create depth through layered design elements with z-index hierarchy. The wallet chip, the overlapping search bar, and the floating bottom nav must have proper z-indexes.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur) for sticky headers and the bottom nav. NEVER use generic AI emoji characters like 🤖🧠💭. Use proper SVG icons (lucide-react).",
+    "Do not add universal transitions (e.g., transition: all). Specifically target properties.",
+    "Every interaction needs micro-animations - hover states, tap states.",
+    "Use .js instead of .tsx for your file structure as requested.",
+    "All interactive elements MUST include a data-testid attribute."
+  ],
+  "instructions_to_main_agent": {
+    "step_1": "Initialize the layout shell. Create a MobileContainer wrapper that enforces max-w-md, mx-auto, and bg-[#F5F6FA] to simulate a mobile app frame on desktop.",
+    "step_2": "Implement the Bottom Navigation bar as a fixed pill-shape with glassmorphism, ensuring it stays above all content.",
+    "step_3": "Build the Hero Section with the orange-to-pink gradient, top bar (wallet chip, bell icon), and overlapping search bar.",
+    "step_4": "Implement the core Home screen with 'Repair' and 'Shop' gradient action tiles, plus the brand/services grid.",
+    "step_5": "Create the Chat FAB (floating action button) in green, positioned above the bottom nav.",
+    "step_6": "Proceed to internal pages (Profile, Shop, Admin, Technician) maintaining the rounded card aesthetic and distinct typography.",
+    "step_7": "Integrate framer-motion for the Splash Screen and Success animations."
+  }
+}
