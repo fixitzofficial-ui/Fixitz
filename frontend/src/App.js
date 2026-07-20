@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from "./lib/auth";
 import { MobileContainer } from "./components/MobileContainer";
 import BottomNav from "./components/BottomNav";
 import ChatFab from "./components/ChatFab";
+import WhatsAppFab from "./components/WhatsAppFab";
 import SplashScreen from "./components/SplashScreen";
 import Auth from "./pages/Auth";
 import Home from "./pages/Home";
@@ -32,6 +33,7 @@ function AppShell({ children }) {
       {children}
       {!hideNav && <BottomNav />}
       {!hideNav && <ChatFab />}
+      {!hideNav && <WhatsAppFab />}
     </MobileContainer>
   );
 }

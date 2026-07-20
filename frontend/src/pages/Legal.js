@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Phone, Mail, MessageCircle, MapPin, ChevronDown } from "lucide-react";
+import { api } from "../lib/api";
 
-const CONTENT = {
+const STATIC = {
   refund: {
     title: "Refund Policy",
     body: [
@@ -30,45 +31,73 @@ const CONTENT = {
       "You can request account deletion any time via the Help Center.",
     ],
   },
-  help: {
-    title: "Help Center",
-    body: [
-      "For any query, tap the Live Chat button at the bottom right — an agent will reply in real-time.",
-      "Call us at +91-9000000000 (Mon-Sat, 10 AM - 8 PM IST).",
-      "Email: support@fixitz.in",
-      "Address: FixitZ Services, Gandhi Nagar, Jammu, J&K - 180004.",
-    ],
-  },
-  contact: {
-    title: "Contact Us",
-    body: [
-      "FixitZ Services",
-      "Gandhi Nagar, Jammu, J&K - 180004",
-      "Phone: +91-9000000000",
-      "Email: support@fixitz.in",
-      "Hours: Monday - Saturday, 10 AM - 8 PM IST",
-    ],
-  },
 };
 
 export default function Legal() {
   const { section = "terms" } = useParams();
   const nav = useNavigate();
-  const c = CONTENT[section] || CONTENT.terms;
-  const other = Object.keys(CONTENT).filter(k => k !== section);
+  const [faqs, setFaqs] = useState([]);
+  const [cfg, setCfg] = useState({ phone: "+91-9000000000", email: "support@fixitz.in", whatsapp: "+919000000000", address: "Gandhi Nagar, Jammu, J&K" });
+  const [open, setOpen] = useState(null);
+
+  useEffect(() => {
+    api.get("/faqs").then(r => setFaqs(r.data)).catch(()=>{});
+    api.get("/site-config").then(r => setCfg(r.data)).catch(()=>{});
+  }, []);
+
+  const other = ["terms", "privacy", "refund", "faq", "help", "contact"].filter(k => k !== section);
+
   return (
     <div>
       <div className="hero-grad text-white pt-6 pb-8 px-4 rounded-b-[28px] flex items-center gap-3">
-        <button onClick={()=>nav(-1)} className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center"><ArrowLeft size={18}/></button>
-        <h1 className="text-2xl font-black">{c.title}</h1>
+        <button onClick={()=>nav(-1)} className="w-9 h-9 rounded-full bg-white/25 flex items-center justify-center"><ArrowLeft size={18}/></button>
+        <h1 className="text-2xl font-black capitalize">{section === "faq" ? "FAQ" : STATIC[section]?.title || section}</h1>
       </div>
       <div className="px-4 mt-4">
-        <div className="bg-white rounded-2xl p-5 shadow-sm space-y-3 text-sm text-gray-700">
-          {c.body.map((p, i) => <p key={i}>{p}</p>)}
-        </div>
+        {STATIC[section] && (
+          <div className="bg-white rounded-2xl p-5 shadow-sm space-y-3 text-sm text-gray-700">
+            {STATIC[section].body.map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+        )}
+
+        {section === "faq" && (
+          <div className="space-y-2">
+            {faqs.map((f, i) => (
+              <div key={f.id} className="bg-white rounded-2xl shadow-sm overflow-hidden">
+                <button data-testid={`faq-item-${i}`} onClick={()=>setOpen(open===f.id ? null : f.id)} className="w-full p-4 flex items-center justify-between text-left">
+                  <div className="font-bold text-sm pr-2">{f.question}</div>
+                  <ChevronDown className={`text-[#FF6A00] transition-transform ${open===f.id ? "rotate-180" : ""}`} size={18}/>
+                </button>
+                {open === f.id && <div className="px-4 pb-4 text-xs text-gray-600 leading-relaxed">{f.answer}</div>}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {(section === "help" || section === "contact") && (
+          <div className="space-y-3">
+            <a href={`tel:${cfg.phone}`} className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3 lift">
+              <div className="w-11 h-11 rounded-xl bg-[#FF6A00] text-white flex items-center justify-center"><Phone/></div>
+              <div><div className="text-xs text-gray-500">Call us</div><div className="font-black">{cfg.phone}</div></div>
+            </a>
+            <a href={`mailto:${cfg.email}`} className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3 lift">
+              <div className="w-11 h-11 rounded-xl bg-[#4A7BFF] text-white flex items-center justify-center"><Mail/></div>
+              <div><div className="text-xs text-gray-500">Email</div><div className="font-black">{cfg.email}</div></div>
+            </a>
+            <a href={`https://wa.me/${cfg.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3 lift">
+              <div className="w-11 h-11 rounded-xl bg-emerald-500 text-white flex items-center justify-center"><MessageCircle/></div>
+              <div><div className="text-xs text-gray-500">WhatsApp</div><div className="font-black">{cfg.whatsapp}</div></div>
+            </a>
+            <div className="bg-white rounded-2xl p-4 shadow-sm flex items-start gap-3">
+              <div className="w-11 h-11 rounded-xl bg-[#111] text-white flex items-center justify-center flex-shrink-0"><MapPin/></div>
+              <div><div className="text-xs text-gray-500">Address</div><div className="font-black text-sm">{cfg.address}</div></div>
+            </div>
+          </div>
+        )}
+
         <div className="mt-4 flex gap-2 overflow-x-auto no-scrollbar pb-2">
           {other.map(k => (
-            <button key={k} onClick={()=>nav(`/legal/${k}`)} className="text-xs bg-white rounded-full px-4 py-2 font-semibold border border-gray-200 whitespace-nowrap capitalize">{CONTENT[k].title}</button>
+            <button key={k} onClick={()=>nav(`/legal/${k}`)} className="text-xs bg-white rounded-full px-4 py-2 font-bold border border-gray-200 whitespace-nowrap capitalize">{k === "faq" ? "FAQ" : STATIC[k]?.title || k}</button>
           ))}
         </div>
       </div>

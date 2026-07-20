@@ -1,40 +1,38 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-* {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-}
+* { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 
 body {
   margin: 0;
-  background: #F5F6FA;
+  background: #FFF8EC;
   -webkit-font-smoothing: antialiased;
 }
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 10%;
+    --background: 46 100% 96%;
+    --foreground: 0 0% 7%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
+    --card-foreground: 0 0% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
-    --primary: 15 100% 55%;
+    --popover-foreground: 0 0% 7%;
+    --primary: 26 100% 50%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 0 0% 10%;
-    --muted: 240 5% 96%;
+    --secondary: 42 100% 96%;
+    --secondary-foreground: 0 0% 7%;
+    --muted: 42 30% 94%;
     --muted-foreground: 220 9% 46%;
-    --accent: 240 5% 96%;
-    --accent-foreground: 0 0% 10%;
+    --accent: 45 100% 51%;
+    --accent-foreground: 0 0% 7%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 15 100% 55%;
+    --border: 42 20% 88%;
+    --input: 42 20% 88%;
+    --ring: 26 100% 50%;
     --radius: 1rem;
   }
 }
@@ -44,38 +42,48 @@ body {
   body { @apply text-foreground; }
 }
 
-/* mobile shell */
 .mobile-shell {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
   min-height: 100vh;
-  background: #F5F6FA;
+  background: #FFF8EC;
   position: relative;
-  padding-bottom: 120px;
+  padding-bottom: 130px;
   overflow-x: hidden;
 }
 
-/* neon glow */
-.neon-orange { box-shadow: 0 0 40px rgba(255, 75, 31, 0.5), 0 0 80px rgba(255, 75, 31, 0.25); }
-.neon-blue { box-shadow: 0 0 40px rgba(74, 123, 255, 0.5), 0 0 80px rgba(124, 92, 255, 0.25); }
+/* Bright energetic palette */
+.hero-grad { background: linear-gradient(135deg, #FF6A00 0%, #FF8A00 40%, #FFC107 100%); }
+.hero-vibrant { background: linear-gradient(135deg, #111 0%, #FF4B1F 35%, #FF6A00 65%, #FFC107 100%); }
+.blue-grad { background: linear-gradient(135deg, #4A7BFF 0%, #7C5CFF 100%); }
+.dark-hero { background: linear-gradient(135deg, #111 0%, #1a1a1a 100%); }
+.gold-grad { background: linear-gradient(135deg, #FFC107 0%, #FF8A00 100%); }
+.splash-bg { background: radial-gradient(ellipse at top, #FF8A00 0%, #FF4B1F 40%, #111 100%); }
+
+/* Glow shadows */
+.neon-orange { box-shadow: 0 0 40px rgba(255, 106, 0, 0.5), 0 0 80px rgba(255, 193, 7, 0.3); }
+.neon-yellow { box-shadow: 0 0 30px rgba(255, 193, 7, 0.5); }
 .neon-green { box-shadow: 0 0 30px rgba(16, 185, 129, 0.5); }
+
+/* Gradient button (default) */
+.btn-vibrant {
+  background: linear-gradient(135deg, #FF6A00 0%, #FFC107 100%);
+  color: #111;
+  font-weight: 800;
+  border-radius: 9999px;
+  padding: 12px 20px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 8px 24px rgba(255, 106, 0, 0.35);
+}
+.btn-vibrant:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(255, 106, 0, 0.45); }
+.btn-vibrant:active { transform: scale(0.97); }
 
 /* scrollbar hide */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-/* splash gradient bg */
-.splash-bg {
-  background: radial-gradient(ellipse at top, #FF6B35 0%, #FF4B1F 40%, #1a0a05 100%);
-}
-
-/* hero grad */
-.hero-grad { background: linear-gradient(135deg, #FF4B1F 0%, #FF6B35 60%, #FF80A0 100%); }
-.blue-grad { background: linear-gradient(135deg, #4A7BFF 0%, #7C5CFF 100%); }
-.dark-hero { background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); }
-
-/* speed lines animation for splash */
+/* speed lines */
 @keyframes speed {
   0% { transform: translateX(-100%); opacity: 0; }
   50% { opacity: 1; }
@@ -84,6 +92,40 @@ body {
 .speed-line {
   position: absolute;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #FFB088, transparent);
+  background: linear-gradient(90deg, transparent, #FFD180, transparent);
   animation: speed 1.4s ease-out infinite;
+}
+
+/* shine sweep */
+@keyframes shine {
+  0% { transform: translateX(-100%) skewX(-20deg); }
+  100% { transform: translateX(300%) skewX(-20deg); }
+}
+.shine::before {
+  content: '';
+  position: absolute; top:0; bottom:0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: translateX(-100%) skewX(-20deg);
+  animation: shine 3s infinite;
+}
+
+/* subtle float */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.float { animation: float 3.4s ease-in-out infinite; }
+
+/* Card lift */
+.lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.lift:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+
+/* Sticky top header */
+.sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  backdrop-filter: blur(18px);
+  background: rgba(255, 248, 236, 0.85);
+  border-bottom: 1px solid rgba(0,0,0,0.05);
 }

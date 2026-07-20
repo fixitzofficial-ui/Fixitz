@@ -185,7 +185,7 @@ export function Cart() {
         );})}
       </div>
       {items.length > 0 && (
-        <div className="px-4 mt-4 space-y-3">
+        <div className="px-4 mt-4 space-y-3 pb-6">
           <div className="bg-white rounded-2xl p-4 shadow-sm">
             <div className="flex gap-2">
               <input data-testid="cart-coupon" value={coupon} onChange={(e)=>setCoupon(e.target.value)} placeholder="Coupon code" className="flex-1 bg-[#F5F6FA] rounded-xl px-3 py-2 text-sm outline-none"/>
@@ -195,20 +195,25 @@ export function Cart() {
           <div className="bg-white rounded-2xl p-4 shadow-sm">
             <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold mb-2">Address</div>
             {addresses.length === 0 ? (
-              <button onClick={()=>nav("/profile/addresses")} className="text-sm text-[#FF4B1F] font-semibold">+ Add address</button>
+              <button onClick={()=>nav("/profile/addresses")} className="text-sm text-[#FF6A00] font-semibold">+ Add address</button>
             ) : addresses.map(a => (
-              <label key={a.id} className={`flex gap-2 p-2 rounded-xl border mb-1 ${address===a.id ? "border-[#FF4B1F] bg-orange-50" : "border-gray-200"}`}>
+              <label key={a.id} className={`flex gap-2 p-2 rounded-xl border mb-1 ${address===a.id ? "border-[#FF6A00] bg-orange-50" : "border-gray-200"}`}>
                 <input type="radio" checked={address===a.id} onChange={()=>setAddress(a.id)}/>
                 <div className="text-xs"><div className="font-bold text-sm">{a.label}</div><div>{a.line1}, {a.city}</div></div>
               </label>
             ))}
           </div>
           <div className="bg-white rounded-2xl p-4 shadow-sm">
+            <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold mb-2">Payment</div>
+            <button onClick={()=>setPayment("prepaid")} className={`w-full flex justify-between p-2.5 rounded-xl border mb-2 text-sm ${payment==="prepaid" ? "border-[#FF6A00] bg-orange-50" : "border-gray-200"}`}><span className="font-bold">Pay online (Razorpay)</span><input type="radio" checked={payment==="prepaid"} readOnly/></button>
+            <button onClick={()=>setPayment("cod_advance")} className={`w-full flex justify-between p-2.5 rounded-xl border text-sm ${payment==="cod_advance" ? "border-[#FF6A00] bg-orange-50" : "border-gray-200"}`}><span className="font-bold">COD + ₹100 advance</span><input type="radio" checked={payment==="cod_advance"} readOnly/></button>
+          </div>
+          <div className="bg-white rounded-2xl p-4 shadow-sm">
             <div className="flex justify-between text-sm"><span>Subtotal</span><span>₹{subtotal}</span></div>
             {discount > 0 && <div className="flex justify-between text-sm text-emerald-600"><span>Discount</span><span>-₹{discount}</span></div>}
-            <div className="flex justify-between font-black text-lg mt-1 pt-1 border-t"><span>Total</span><span className="text-[#FF4B1F]">₹{total}</span></div>
+            <div className="flex justify-between font-black text-lg mt-1 pt-1 border-t"><span>Total</span><span className="text-[#FF6A00]">₹{total}</span></div>
           </div>
-          <button data-testid="checkout-btn" onClick={checkout} className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#FF4B1F] to-[#FF6B35] text-white font-black shadow-lg shadow-orange-500/40">Checkout</button>
+          <button data-testid="checkout-btn" onClick={checkout} className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#FF6A00] via-[#FF4B1F] to-[#FFC107] text-white font-black shadow-lg shadow-orange-500/40">Checkout</button>
         </div>
       )}
     </div>

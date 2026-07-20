@@ -96,8 +96,8 @@ def require_roles(*roles: str):
 class RegisterIn(BaseModel):
     email: EmailStr
     password: str
-    name: Optional[str] = None
-    phone: Optional[str] = None
+    name: str = Field(min_length=1)
+    phone: str = Field(min_length=6)
     referral_code: Optional[str] = None
 
 
@@ -613,12 +613,30 @@ async def create_order(body: OrderCreateIn, user=Depends(current_user)):
     return order
 
 
+async def _enrich_orders(docs: list) -> list:
+    """Attach customer name/phone and full address for admin/tech views."""
+    user_ids = {d["user_id"] for d in docs}
+    addr_ids = {d.get("address_id") for d in docs if d.get("address_id")}
+    users = {u["id"]: u async for u in db.users.find({"id": {"$in": list(user_ids)}}, {"_id": 0, "password_hash": 0})}
+    addrs = {a["id"]: a async for a in db.addresses.find({"id": {"$in": list(addr_ids)}}, {"_id": 0})}
+    for d in docs:
+        u = users.get(d["user_id"], {})
+        d["customer_name"] = u.get("name")
+        d["customer_phone"] = u.get("phone")
+        a = addrs.get(d.get("address_id"))
+        if a:
+            d["address"] = a
+    return docs
+
+
 @api.get("/orders")
 async def list_orders(user=Depends(current_user)):
     if user["role"] == "admin":
         docs = await db.orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+        docs = await _enrich_orders(docs)
     elif user["role"] == "technician":
         docs = await db.orders.find({"technician_id": user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(500)
+        docs = await _enrich_orders(docs)
     else:
         docs = await db.orders.find({"user_id": user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(500)
     return docs
@@ -633,6 +651,9 @@ async def get_order(oid: str, user=Depends(current_user)):
         raise HTTPException(403, "Forbidden")
     if user["role"] == "technician" and doc.get("technician_id") != user["id"]:
         raise HTTPException(403, "Forbidden")
+    if user["role"] in ("admin", "technician"):
+        docs = await _enrich_orders([doc])
+        return docs[0]
     return doc
 
 
@@ -1009,7 +1030,228 @@ async def seed():
         "expires_at": None, "created_at": now_iso(),
     }}, upsert=True)
 
+    # banners
+    banners = [
+        {"title": "Repair Your Mobile at Home in 30 Minutes", "subtitle": "Certified technicians · genuine parts · 6-month warranty", "image": "https://images.unsplash.com/photo-1587840171670-8a1f5253b1cd?w=900&q=70", "cta_text": "Book Now", "cta_link": "/repair", "gradient": "from-[#FF6A00] via-[#FF4B1F] to-[#FFC107]", "order": 0, "active": True},
+        {"title": "50% OFF Screen Repair", "subtitle": "This weekend only — Jammu doorstep service", "image": "https://images.unsplash.com/photo-1601972602288-3be527b4f18d?w=900&q=70", "cta_text": "Grab Offer", "cta_link": "/repair", "gradient": "from-[#111] via-[#FF4B1F] to-[#FFC107]", "order": 1, "active": True},
+        {"title": "Genuine Accessories · Same-day Delivery", "subtitle": "Cases, chargers, cables, buds — Flat 20% off", "image": "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=900&q=70", "cta_text": "Shop Now", "cta_link": "/shop", "gradient": "from-[#4A7BFF] via-[#7C5CFF] to-[#FF6A00]", "order": 2, "active": True},
+    ]
+    for b in banners:
+        await db.banners.update_one({"title": b["title"]}, {"$setOnInsert": {"id": new_id(), **b, "created_at": now_iso()}}, upsert=True)
+
+    # FAQs
+    faqs = [
+        ("How long does a repair take?", "Most repairs are completed at your doorstep in 30-45 minutes."),
+        ("Do you use genuine parts?", "Yes, we use manufacturer-grade genuine parts and provide a 6-month warranty on all repairs."),
+        ("Where do you service?", "Currently across Jammu, J&K. We are expanding to Srinagar, Katra and Udhampur soon."),
+        ("How does COD advance work?", "You pay ₹100 online to confirm the slot. The balance is paid in cash after successful repair."),
+        ("What if my issue is not listed?", "Tap 'Live Chat' or call our team — we handle almost every mobile repair issue."),
+        ("Can I reschedule my slot?", "Yes, from the order detail page or via live chat, up to 2 hours before the slot."),
+    ]
+    for i, (q, a) in enumerate(faqs):
+        await db.faqs.update_one({"question": q}, {"$setOnInsert": {"id": new_id(), "question": q, "answer": a, "order": i, "created_at": now_iso()}}, upsert=True)
+
+    # reviews
+    reviews = [
+        ("Rahul Sharma", 5, "Booked screen replacement for my iPhone 12 in Gandhi Nagar. Technician arrived in 25 mins, done in 30. Original glass, warranty card provided.", "Jammu"),
+        ("Priya Gupta", 5, "Wonderful service! Battery replacement for Redmi Note 12 done at home. Very polite technician and reasonable price.", "Jammu"),
+        ("Amit Kumar", 5, "FixitZ saved my day. Water damage on my Samsung — team fixed it in 2 hours flat. Highly recommended.", "Bakshi Nagar"),
+        ("Neha Verma", 4, "Fast doorstep service, transparent pricing. Only reason for 4 stars is a small delay in slot but they informed early.", "Trikuta Nagar"),
+        ("Vikram Singh", 5, "Charging port issue on OnePlus fixed in 20 mins. Wallet cashback also worked. Trustworthy team.", "Jammu"),
+        ("Anjali Rao", 5, "Ordered a wireless charger — arrived the same day. Quality is genuine. Will use again.", "Gandhi Nagar"),
+    ]
+    for name, rating, text, city in reviews:
+        await db.reviews.update_one({"name": name, "text": text}, {"$setOnInsert": {
+            "id": new_id(), "name": name, "rating": rating, "text": text, "city": city,
+            "avatar": None, "created_at": now_iso(),
+        }}, upsert=True)
+
+    # site config default
+    await db.site_config.update_one({"id": "singleton"}, {"$setOnInsert": {
+        "id": "singleton", "phone": "+91-9000000000", "email": "support@fixitz.in",
+        "whatsapp": "+919000000000", "address": "Gandhi Nagar, Jammu, J&K - 180004",
+        "hero_tagline": "Repair Your Mobile at Home in 30 Minutes", "referral_reward": 100,
+    }}, upsert=True)
+
     return {"ok": True, "admins": admin_emails, "tech": "tech@fixitz.in / Tech@12345"}
+
+
+# ---------- banners ----------
+class BannerIn(BaseModel):
+    title: str
+    subtitle: Optional[str] = None
+    image: Optional[str] = None  # base64 or URL
+    cta_text: str = "Book Now"
+    cta_link: str = "/repair"
+    gradient: str = "from-[#FF6A00] to-[#FFC107]"
+    order: int = 0
+    active: bool = True
+
+
+@api.get("/banners")
+async def list_banners():
+    docs = await db.banners.find({"active": True}, {"_id": 0}).sort("order", 1).to_list(50)
+    return docs
+
+
+@api.get("/banners/all")
+async def list_all_banners(admin=Depends(require_roles("admin"))):
+    docs = await db.banners.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    return docs
+
+
+@api.post("/banners")
+async def create_banner(body: BannerIn, admin=Depends(require_roles("admin"))):
+    doc = {"id": new_id(), **body.model_dump(), "created_at": now_iso()}
+    await db.banners.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api.patch("/banners/{bid}")
+async def update_banner(bid: str, body: BannerIn, admin=Depends(require_roles("admin"))):
+    await db.banners.update_one({"id": bid}, {"$set": body.model_dump()})
+    return await db.banners.find_one({"id": bid}, {"_id": 0})
+
+
+@api.delete("/banners/{bid}")
+async def delete_banner(bid: str, admin=Depends(require_roles("admin"))):
+    await db.banners.delete_one({"id": bid})
+    return {"ok": True}
+
+
+# ---------- FAQs ----------
+class FAQIn(BaseModel):
+    question: str
+    answer: str
+    order: int = 0
+
+
+@api.get("/faqs")
+async def list_faqs():
+    return await db.faqs.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+
+
+@api.post("/faqs")
+async def create_faq(body: FAQIn, admin=Depends(require_roles("admin"))):
+    doc = {"id": new_id(), **body.model_dump(), "created_at": now_iso()}
+    await db.faqs.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api.patch("/faqs/{fid}")
+async def update_faq(fid: str, body: FAQIn, admin=Depends(require_roles("admin"))):
+    await db.faqs.update_one({"id": fid}, {"$set": body.model_dump()})
+    return await db.faqs.find_one({"id": fid}, {"_id": 0})
+
+
+@api.delete("/faqs/{fid}")
+async def delete_faq(fid: str, admin=Depends(require_roles("admin"))):
+    await db.faqs.delete_one({"id": fid})
+    return {"ok": True}
+
+
+# ---------- reviews ----------
+class ReviewIn(BaseModel):
+    name: str
+    rating: int = 5
+    text: str
+    city: str = "Jammu"
+    avatar: Optional[str] = None
+
+
+@api.get("/reviews")
+async def list_reviews():
+    return await db.reviews.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+
+
+@api.post("/reviews")
+async def create_review(body: ReviewIn, admin=Depends(require_roles("admin"))):
+    doc = {"id": new_id(), **body.model_dump(), "created_at": now_iso()}
+    await db.reviews.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api.delete("/reviews/{rid}")
+async def delete_review(rid: str, admin=Depends(require_roles("admin"))):
+    await db.reviews.delete_one({"id": rid})
+    return {"ok": True}
+
+
+# ---------- site config ----------
+class SiteConfigIn(BaseModel):
+    phone: str
+    email: str
+    whatsapp: str
+    address: str
+    hero_tagline: Optional[str] = None
+    referral_reward: int = 100
+
+
+@api.get("/site-config")
+async def get_site_config():
+    doc = await db.site_config.find_one({"id": "singleton"}, {"_id": 0})
+    if not doc:
+        doc = {
+            "id": "singleton",
+            "phone": "+91-9000000000",
+            "email": "support@fixitz.in",
+            "whatsapp": "+919000000000",
+            "address": "Gandhi Nagar, Jammu, J&K - 180004",
+            "hero_tagline": "Repair Your Mobile at Home in 30 Minutes",
+            "referral_reward": 100,
+        }
+        await db.site_config.insert_one(doc)
+        doc.pop("_id", None)
+    return doc
+
+
+@api.put("/site-config")
+async def update_site_config(body: SiteConfigIn, admin=Depends(require_roles("admin"))):
+    payload = body.model_dump()
+    payload["id"] = "singleton"
+    await db.site_config.update_one({"id": "singleton"}, {"$set": payload}, upsert=True)
+    return payload
+
+
+# ---------- referrals admin ----------
+@api.get("/admin/referrals")
+async def admin_referrals(admin=Depends(require_roles("admin"))):
+    refs = await db.referrals.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    ids = {r["referrer_id"] for r in refs} | {r["referred_id"] for r in refs}
+    users = {u["id"]: u async for u in db.users.find({"id": {"$in": list(ids)}}, {"_id": 0, "password_hash": 0})}
+    for r in refs:
+        r["referrer"] = users.get(r["referrer_id"], {}).get("email")
+        r["referred"] = users.get(r["referred_id"], {}).get("email")
+    return refs
+
+
+class ReferralRewardIn(BaseModel):
+    amount: int
+
+
+@api.post("/admin/referrals/{rid}/reward")
+async def admin_referral_reward(rid: str, body: ReferralRewardIn, admin=Depends(require_roles("admin"))):
+    r = await db.referrals.find_one({"id": rid})
+    if not r:
+        raise HTTPException(404, "Not found")
+    if r.get("reward_given"):
+        raise HTTPException(400, "Already rewarded")
+    await db.users.update_one({"id": r["referrer_id"]}, {"$inc": {"wallet_balance": body.amount}})
+    await db.wallet_txns.insert_one({
+        "id": new_id(), "user_id": r["referrer_id"], "type": "credit",
+        "amount": body.amount, "reason": "Referral reward (manual)",
+        "created_at": now_iso(),
+    })
+    await db.referrals.update_one({"id": rid}, {"$set": {"reward_given": True, "status": "completed"}})
+    await db.notifications.insert_one({
+        "id": new_id(), "user_id": r["referrer_id"], "title": "Referral reward!",
+        "body": f"₹{body.amount} credited to your wallet.",
+        "read": False, "created_at": now_iso(),
+    })
+    return {"ok": True}
 
 
 # ---------- health ----------

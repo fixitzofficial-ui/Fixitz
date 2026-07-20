@@ -1,0 +1,39 @@
+{
+  "summary": "First-pass E2E test of FixitZ upgrade batch. Backend: 21/21 pytest cases passed (auth incl. mandatory name/phone, public banners/faqs/reviews/site-config, admin CRUD, order enrichment with customer_name/customer_phone/address, technician view enrichment, coupon apply, shop cart+checkout, wallet top-up, admin referrals list+reward, seed idempotency). Frontend: Auth page (login/signup tabs, mandatory phone validation shown as toast), Home sticky bar with wallet chip/notification/search, auto-sliding hero banner (verified slide changes after ~4.5s, 3 dots), 12 admin tabs present, admin Orders inline shows customer name+phone (tel:)+full address+payment method (COD ₹100 paid / ₹1399 due), admin Contact tab save persists (verified via /api/site-config and /legal/contact page), Technician panel shows assigned order with customer info, phone, address, slot. WhatsApp FAB + Chat FAB visible on Home/Shop/Orders. Bottom nav tabs all present. Banner CTA navigates to /repair or /shop. All flows working.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/site-config", "issue": "PUT does not validate email format (accepts any string) — SiteConfigIn.email is plain str. Consider EmailStr."},
+      {"endpoint": "/api/orders (repair)", "issue": "coupon_code is silently ignored if invalid (HTTPException swallowed inside try/except). May confuse users who mistype coupon."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin dashboard", "issues": ["Recharts warning: chart container width/height = -1 on desktop viewport (harmless but noisy)"]},
+      {"screen": "Home", "issues": ["Sonner toast 'Account created' briefly overlaps the sticky top bar right after signup — timing only, not blocking."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_fixitz_backend.py", "/app/backend/tests/conftest.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "(Optional) Use EmailStr in SiteConfigIn to validate contact email.",
+    "(Optional) When user submits an invalid coupon code at checkout, surface a warning instead of silently ignoring."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1286 lines single-file; consider splitting into routers (auth, catalog, orders, admin, content) before it grows further.",
+    "Google /auth/google trusts client-provided email + google_sub without OIDC verification — marked as TODO in code, acceptable for demo but must be hardened before real production.",
+    "Referral bonus logic exists in two places: automatic on completed repair (order PATCH) and manual admin reward. Consider consolidating to avoid double-crediting; currently there is no guard preventing manual reward AFTER auto reward has already fired if reward_given was reset."
+  ],
+  "updated_files": [
+    "/app/backend/tests/__init__.py (new)",
+    "/app/backend/tests/conftest.py (new)",
+    "/app/backend/tests/test_fixitz_backend.py (new)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Admin coralreaf.live.in@gmail.com / nanukerniK123*@; Technician tech@fixitz.in / Tech@12345 (both work).",
+  "seed_data_creation": "POST /api/seed executed; auto-runs at startup. Test users prefixed TEST_ / pwuser_ created (safe to leave). site-config was restored to default seed values after admin update test.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All 21 backend tests live at /app/backend/tests/test_fixitz_backend.py. Run: `python -m pytest backend/tests/test_fixitz_backend.py -v`. Registered pwuser_* accounts + TEST_* addresses exist in DB; harmless. Admin panel loads fine on desktop viewport; on mobile viewport the top-right admin buttons overflow but not a blocker."
+}
